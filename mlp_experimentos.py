@@ -7,16 +7,16 @@ def derivada_sigmoid(saida):
     return saida * (1 - saida)
 
 class MLP:
-    def __init__(self, ocultos=4, lr=0.2, seed=0):
+    # Adicionado o parâmetro entradas=4
+    def __init__(self, entradas=4, ocultos=8, lr=0.2, seed=0):
         self.lr = lr
         np.random.seed(seed)
-        # Pesos inicializados entre -1 e 1
-        self.W1 = np.random.uniform(-1, 1, (2, ocultos))
+        self.W1 = np.random.uniform(-1, 1, (entradas, ocultos))
         self.b1 = np.random.uniform(-1, 1, (1, ocultos))
         self.W2 = np.random.uniform(-1, 1, (ocultos, 1))
         self.b2 = np.random.uniform(-1, 1, (1, 1))
 
-    def treinar(self, X, y, max_epocas=10000, tolerancia=0.001):
+    def treinar(self, X, y, max_epocas=20000, tolerancia=0.001):
         for epoca in range(max_epocas):
             # Forward
             z1 = np.dot(X, self.W1) + self.b1
@@ -42,23 +42,30 @@ class MLP:
             
         return max_epocas, mse
 
-X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
-y = np.array([[0], [1], [1], [0]])
+# Nova lógica de 4 entradas (Paridade)
+X = np.array([
+    [0,0,0,0], [0,0,0,1], [0,0,1,0], [0,0,1,1],
+    [0,1,0,0], [0,1,0,1], [0,1,1,0], [0,1,1,1],
+    [1,0,0,0], [1,0,0,1], [1,0,1,0], [1,0,1,1],
+    [1,1,0,0], [1,1,0,1], [1,1,1,0], [1,1,1,1]
+])
+y = np.array([[sum(x) % 2] for x in X])
 
 print("--- Experimento A: Neurônios (LR=0.2) ---")
-for n in [2, 3, 4, 5]:
-    mlp = MLP(ocultos=n, lr=0.2, seed=42)
+# Mudei para testar de 4 a 10 neurônios, pois 4 entradas exigem mais processamento
+for n in [4, 6, 8, 10]:
+    mlp = MLP(entradas=4, ocultos=n, lr=0.2, seed=42)
     epocas, erro = mlp.treinar(X, y)
     print(f"Neurônios: {n} | Épocas: {epocas} | Erro: {erro:.6f}")
 
-print("\n--- Experimento B: Taxa de Aprendizagem (4 Neurônios) ---")
+print("\n--- Experimento B: Taxa de Aprendizagem (8 Neurônios) ---")
 for lr in [0.1, 0.2, 0.3, 0.4, 0.5]:
-    mlp = MLP(ocultos=4, lr=lr, seed=42)
+    mlp = MLP(entradas=4, ocultos=8, lr=lr, seed=42)
     epocas, erro = mlp.treinar(X, y)
     print(f"LR: {lr} | Épocas: {epocas} | Erro: {erro:.6f}")
 
-print("\n--- Experimento C: Sementes Aleatórias (4 Neurônios, LR=0.2) ---")
+print("\n--- Experimento C: Sementes Aleatórias (8 Neurônios, LR=0.2) ---")
 for seed in range(5):
-    mlp = MLP(ocultos=4, lr=0.2, seed=seed)
+    mlp = MLP(entradas=4, ocultos=8, lr=0.2, seed=seed)
     epocas, erro = mlp.treinar(X, y)
     print(f"Seed: {seed} | Épocas: {epocas} | Erro: {erro:.6f}")

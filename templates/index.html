@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MLP - Porta XOR</title>
+    <title>MLP - Paridade (4 Entradas)</title>
     <style>
         body {
             background-color: #121212;
@@ -21,30 +21,32 @@
             border-radius: 12px;
             box-shadow: 0 8px 16px rgba(0,0,0,0.5);
             text-align: center;
-            width: 350px;
+            width: 380px; /* Aumentei um pouquinho para caber melhor os 4 botões */
         }
         h2 { color: #4CAF50; margin-bottom: 5px; }
         p { color: #aaaaaa; margin-bottom: 30px; font-size: 14px; }
         .input-group {
             display: flex;
             justify-content: space-between;
+            flex-wrap: wrap; /* Permite que os itens pulem de linha */
+            gap: 15px 0; /* Espaçamento entre as linhas */
             margin-bottom: 25px;
         }
         select {
             background-color: #2c2c2c;
             color: white;
             border: 1px solid #4CAF50;
-            padding: 10px 20px;
-            font-size: 18px;
+            padding: 10px;
+            font-size: 16px;
             border-radius: 6px;
             cursor: pointer;
-            width: 45%;
+            width: 48%; /* Ficam dois por linha */
         }
         button {
             background-color: #4CAF50;
             color: white;
             border: none;
-            padding: 12px;
+            padding: 15px;
             width: 100%;
             font-size: 16px;
             font-weight: bold;
@@ -68,7 +70,7 @@
 
     <div class="container">
         <h2>Rede Neural MLP</h2>
-        <p>Previsão da Porta Lógica XOR</p>
+        <p>Previsão da Paridade (4 Entradas)</p>
 
         <div class="input-group">
             <select id="entradaA">
@@ -78,6 +80,14 @@
             <select id="entradaB">
                 <option value="0">Entrada B: 0</option>
                 <option value="1">Entrada B: 1</option>
+            </select>
+            <select id="entradaC">
+                <option value="0">Entrada C: 0</option>
+                <option value="1">Entrada C: 1</option>
+            </select>
+            <select id="entradaD">
+                <option value="0">Entrada D: 0</option>
+                <option value="1">Entrada D: 1</option>
             </select>
         </div>
 
@@ -92,17 +102,22 @@
 
     <script>
         function enviarParaIA() {
+            // Captura os 4 valores da tela
             const a = document.getElementById('entradaA').value;
             const b = document.getElementById('entradaB').value;
+            const c = document.getElementById('entradaC').value;
+            const d = document.getElementById('entradaD').value;
 
             // alteração do texto enquanto a IA pensa
             document.getElementById('visorFinal').innerText = "...";
+            document.getElementById('visorBruto').innerText = "Processando...";
 
             // disparador de requisição HTTP POST para o Flask
             fetch('/prever', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ entradaA: a, entradaB: b })
+                // Envia os 4 valores no pacote JSON
+                body: JSON.stringify({ entradaA: a, entradaB: b, entradaC: c, entradaD: d })
             })
             .then(response => response.json())
             .then(data => {
@@ -110,6 +125,7 @@
                 document.getElementById('visorFinal').innerText = data.resultado_final;
                 document.getElementById('visorBruto').innerText = `Saída Bruta (Sigmóide): ${data.saida_bruta.toFixed(4)}`;
                 
+                // Mantém a sua lógica original de cores
                 if(data.resultado_final === 1) {
                     document.getElementById('visorFinal').style.color = "#4CAF50"; //verde
                 } else {
@@ -119,6 +135,8 @@
             .catch(error => {
                 console.error('Erro na requisição:', error);
                 document.getElementById('visorFinal').innerText = "Erro!";
+                document.getElementById('visorFinal').style.color = "#f44336";
+                document.getElementById('visorBruto').innerText = "Verifique o terminal do Python.";
             });
         }
     </script>
